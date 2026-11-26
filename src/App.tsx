@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AppWindow, ArrowRight, Check, Code, Gauge, Globe, List, Newspaper, ShoppingBag, Wrench, X } from '@phosphor-icons/react'
+import { AppWindow, ArrowRight, Check, Gauge, Globe, List, Newspaper, ShoppingBag, Wrench, X } from '@phosphor-icons/react'
 import { tr, trArr, trObjArr, type Lang } from './i18n'
 
 type FaqItem = { q: string; a: string }
 type Service = { title: string; text: string }
-type WorkItem = { title: string; cat: string; date: string; text: string }
+type WorkItem = { title: string; cat: string; date: string; text: string; image: string }
 type Plan = { name: string; price: string; text: string; features: string[] }
 type Step = { title: string; text: string }
 
@@ -129,6 +129,10 @@ export default function App() {
             <p className="body-3 text-[#9b9b9b] mt-4">{t('hero.sub')}</p>
             <div className="flex flex-wrap gap-2 mt-6">{['React', 'TypeScript', 'Next.js'].map((x) => <span key={x} className="caption-4 rounded-lg border border-[#313131] px-3 py-2">{x}</span>)}</div>
           </div>
+          <div className="max-w-4xl mx-auto mt-8 grid sm:grid-cols-2 gap-4" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
+            <img src="https://images.pexels.com/photos/6803542/pexels-photo-6803542.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt={lang === 'ar' ? 'مطوّر يكتب كودًا على حاسوب محمول في مكتب حديث' : 'Developer writing code on a laptop in a modern office'} loading="lazy" className="h-64 w-full rounded-2xl border border-[#313131] object-cover" />
+            <img src="https://images.pexels.com/photos/1181279/pexels-photo-1181279.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt={lang === 'ar' ? 'امرأة تكتب كودًا على حاسوب محمول' : 'Woman typing code on a laptop'} loading="lazy" className="h-64 w-full rounded-2xl border border-[#313131] object-cover" />
+          </div>
         </section>
         <section className="px-4 py-16 md:py-24"><Tagline text={t('tagline')} /></section>
         <section id="services" className="px-4 py-16 md:py-24 max-w-6xl mx-auto">
@@ -156,7 +160,7 @@ export default function App() {
           <div className="grid sm:grid-cols-2 gap-4 mt-12">
             {work.map((w) => (
               <article key={w.title} className="rounded-2xl border border-[#313131] bg-[#1f1f1f] overflow-hidden motion-hover hover:bg-[#272727]" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
-                <div className="h-40 bg-[#272727] flex items-center justify-center"><Code size={48} className="text-[#c6f24e]" /></div>
+                <img src={w.image} alt={w.title} loading="lazy" className="h-40 w-full object-cover" />
                 <div className="p-8">
                   <div className="flex justify-between gap-4"><span className="caption-4 text-[#c6f24e]">{w.cat}</span><span className="caption-5 text-[#9b9b9b]">{w.date}</span></div>
                   <h3 className="title-1 mt-4">{w.title}</h3>
