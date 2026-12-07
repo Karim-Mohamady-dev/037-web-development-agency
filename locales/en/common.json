@@ -1,226 +1,161 @@
 {
-  "contact": {
-    "budget": "Budget range",
-    "budgetOptions": [
-      "Under $2,000",
-      "$2,000 to $10,000",
-      "Over $10,000",
-      "Not sure yet"
-    ],
-    "email": "Email",
-    "errors": {
-      "email": "Please enter a valid email address.",
-      "message": "Please write a few lines about the project.",
-      "name": "Please enter your name."
-    },
-    "message": "About the project",
-    "name": "Your name",
-    "sub": "Send a few lines about what you need. We reply within two working days.",
-    "submit": "Send project enquiry",
-    "success": "Thanks. Your enquiry was received and we will reply within two working days.",
-    "title": "Tell us about the project"
+  "meta": {
+    "title": "Northloop Studio | Web development agency, Cairo",
+    "description": "Northloop is a web development studio in Cairo. We design and build fast, accessible websites and web apps for companies that depend on them."
   },
-  "cookie": {
-    "accept": "Accept",
-    "decline": "Decline",
-    "text": "We use a single preference cookie to remember your language choice."
-  },
-  "expertise": {
-    "items": [
-      "React",
-      "TypeScript",
-      "Next.js",
-      "Node.js",
-      "Tailwind CSS",
-      "PostgreSQL",
-      "Vite",
-      "Accessibility auditing"
-    ],
-    "sub": "The tools we use every day, chosen for speed and maintainability.",
-    "title": "Technical expertise"
-  },
-  "faq": {
-    "items": [
-      {
-        "a": "A focused marketing site usually takes 3 to 5 weeks from brief to launch. Larger applications are scoped in phases, and you get a dated plan before work starts.",
-        "q": "How long does a typical website take?"
-      },
-      {
-        "a": "Yes. We work from your brand guidelines, or we help you define a simple visual direction first if you do not have one.",
-        "q": "Do you work with our existing brand?"
-      },
-      {
-        "a": "You do. The repository, the domain, and the content are yours, and we hand over access at launch.",
-        "q": "Who owns the website and the code?"
-      },
-      {
-        "a": "Yes. Care plans cover updates, small changes, backups, and monitoring. You can cancel with 30 days notice.",
-        "q": "Can you maintain the site after launch?"
-      },
-      {
-        "a": "We draft page copy from your brief and your existing material, and you approve every word before launch.",
-        "q": "Do you write the content?"
-      },
-      {
-        "a": "A 30 minute call, your goals, and any existing brand material. We write the brief and you approve it.",
-        "q": "What do you need from us to start?"
-      }
-    ],
-    "title": "Questions, answered"
-  },
-  "final": {
-    "cta": "Start a project",
-    "title": "Ready to build the site your work deserves?"
-  },
-  "footer": {
-    "note": "Northloop Studio is a demo studio site. Sample work is shown for illustration.",
-    "privacy": "Privacy policy",
-    "privacyText": "Demo privacy policy. This form stores nothing on a server. Messages are kept only in your browser session for this demo.",
-    "terms": "Terms",
-    "termsText": "Demo terms. Prices shown are placeholders and are confirmed in a written quote. Sample projects are illustrative."
+  "brand": "Northloop",
+  "brandSub": "Web development studio",
+  "nav": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "close": "Close",
+    "language": "Language",
+    "work": "Work",
+    "services": "Services",
+    "process": "Process",
+    "contact": "Contact",
+    "cta": "Start a project"
   },
   "hero": {
-    "cta": "Start a project",
-    "eyebrow": "Web development studio",
-    "proof": "Sample projects below show recent demo work",
-    "secondary": "See recent work",
-    "sub": "Northloop Studio designs and builds fast, accessible websites and web apps for growing teams. You bring the goal, we ship the site that meets it.",
-    "title": "Websites that carry the work you do"
+    "kicker": "Cairo · remote-friendly · since 2018",
+    "title1": "We build the parts",
+    "title2": "of the web that",
+    "title3": "have to work.",
+    "lead": "Websites and web apps for companies where a slow page or a broken checkout costs real money. Small senior team, fixed scope, and code your own developers can pick up.",
+    "cta": "See our work",
+    "secondary": "Talk to an engineer",
+    "terminal": {
+      "title": "northloop — deploy",
+      "lines": [
+        "$ npm run build",
+        "✓ 42 modules transformed",
+        "✓ built in 1.84s",
+        "$ npm run test",
+        "✓ 128 passed (128)",
+        "$ deploy --prod",
+        "✓ live at northloop.studio"
+      ]
+    },
+    "metrics": [
+      { "v": "99", "l": "Lighthouse, average" },
+      { "v": "48", "l": "Projects shipped" },
+      { "v": "7", "l": "Years in business" },
+      { "v": "0", "l": "Sites we abandoned" }
+    ]
   },
-  "nav": {
-    "contact": "Contact",
-    "cta": "Start a project",
-    "faq": "FAQ",
-    "lang": "العربية",
-    "pricing": "Pricing",
-    "process": "Process",
-    "services": "Services",
-    "work": "Work"
-  },
-  "notfound": "Page not found",
-  "pricing": {
-    "cta": "Request a quote",
-    "note": "Demo pricing \u2014 prices shown are for demonstration and are confirmed in a written quote before work starts.",
-    "plans": [
-      {
-        "features": [
-          "Up to 5 pages",
-          "Mobile first design",
-          "Contact form and analytics setup",
-          "Launch checklist and handover"
-        ],
-        "name": "Launch",
-        "price": "$2,500",
-        "text": "A focused marketing website for a new business or a new offer."
-      },
-      {
-        "features": [
-          "Up to 12 pages or a small store",
-          "Content management setup",
-          "Search and performance tuning",
-          "Two weeks of launch support"
-        ],
-        "name": "Grow",
-        "price": "$6,000",
-        "text": "A larger site or a store, with content tools your team can run."
-      },
-      {
-        "features": [
-          "Custom application build",
-          "Accounts and permissions",
-          "Testing and accessibility review",
-          "Monthly support plan"
-        ],
-        "name": "Product",
-        "price": "$12,000",
-        "text": "A web application with accounts, data, and ongoing development."
-      }
-    ],
-    "sub": "Packages are starting points. Every quote is written for the scope you describe.",
-    "title": "Pricing packages"
-  },
-  "process": {
-    "steps": [
-      {
-        "text": "A short call and a written brief. We agree on the goal, the audience, and what success looks like.",
-        "title": "Discover"
-      },
-      {
-        "text": "You see working pages early, not only mockups. Feedback rounds are scheduled, not squeezed in.",
-        "title": "Design and build"
-      },
-      {
-        "text": "We test on real devices, launch quietly, watch the first week, and fix what needs fixing.",
-        "title": "Launch and support"
-      }
-    ],
-    "sub": "Three steps, with a fixed point of contact throughout.",
-    "title": "How a project runs"
+  "work": {
+    "label": "Selected work",
+    "title": "Three builds, with the numbers.",
+    "note": "2023 — 2025",
+    "items": [
+      { "title": "Souq Sabah", "type": "E-commerce replatform", "year": "2025", "blurb": "A grocery marketplace on a platform that buckled every Friday. We rebuilt the storefront and the checkout, kept the URLs, and moved 40,000 products without losing a single order.", "metric": "+38%", "metricLabel": "completed checkouts", "stack": ["Next.js", "Stripe", "Postgres"], "img": "/photos/w1.jpg", "alt": "Phone showing an app dashboard next to a laptop" },
+      { "title": "Masar Health", "type": "Booking web app", "year": "2024", "blurb": "Appointment booking for eleven clinics, in Arabic and English. The whole flow now works on a three-year-old Android phone on a bad connection, which was the actual brief.", "metric": "4 min", "metricLabel": "median booking time, down from 19", "stack": ["React", "Node", "Redis"], "img": "/photos/w2.jpg", "alt": "Laptop with code open on a bright desk" },
+      { "title": "Layla Films", "type": "Portfolio and CMS", "year": "2023", "blurb": "A production company that needed to publish a new film in ten minutes without calling anyone. Custom CMS, image pipeline, and a site that loads in under a second on 3G.", "metric": "0.9s", "metricLabel": "largest contentful paint", "stack": ["Astro", "Sanity", "Cloudflare"], "img": "/photos/w3.jpg", "alt": "Two people pointing at a laptop screen" }
+    ]
   },
   "services": {
+    "label": "What we do",
+    "title": "Six things, and nothing we cannot staff.",
     "items": [
-      {
-        "text": "Clear pages that explain what you offer and why it matters, built to load fast on any connection.",
-        "title": "Marketing websites"
-      },
-      {
-        "text": "Dashboards, portals, and tools your team and your customers use every day, with accounts and data handled carefully.",
-        "title": "Web applications"
-      },
-      {
-        "text": "Stores with honest checkout flows, clear shipping information, and product pages that answer real questions.",
-        "title": "E-commerce"
-      },
-      {
-        "text": "Blogs, documentation, and resource libraries your editors can update without waiting on developers.",
-        "title": "Content platforms"
-      },
-      {
-        "text": "Audits and fixes for speed, keyboard access, and screen readers, measured before and after.",
-        "title": "Performance and accessibility"
-      },
-      {
-        "text": "Ongoing updates, small improvements, and monitoring after launch, so the site stays healthy.",
-        "title": "Care and support"
-      }
-    ],
-    "sub": "Six services, one team, from first sketch to launch day.",
-    "title": "What we build"
+      { "n": "01", "title": "Marketing sites", "body": "Fast, accessible, editable by your team. Built in weeks, not quarters, and measured on real performance budgets." },
+      { "n": "02", "title": "Web applications", "body": "Dashboards, portals and internal tools. Authentication, roles, payments and the boring parts done properly." },
+      { "n": "03", "title": "E-commerce", "body": "Storefronts and checkout flows that survive a sale day: catalogue imports, payment providers and inventory sync." },
+      { "n": "04", "title": "Design systems", "body": "Component libraries in code, not a Figma file that drifts. Documented, versioned, and handed over with the repo." },
+      { "n": "05", "title": "Performance work", "body": "We take an existing site that has become slow, measure it honestly, and fix it in order of what actually costs you." },
+      { "n": "06", "title": "Rescue and maintenance", "body": "Someone left, the build is broken, the deploy is a person's laptop. We stabilise it, document it, and then improve it." }
+    ]
   },
-  "tagline": "A good website does not shout. It loads fast, reads clearly, and turns a visit into a conversation.",
-  "work": {
-    "cta": "Discuss a similar project",
-    "items": [
-      {
-        "cat": "E-commerce",
-        "date": "March 2026",
-        "text": "A furniture store rebuilt around clear product pages and a shorter checkout.",
-        "title": "Harbor and Pine",
-        "image": "https://images.pexels.com/photos/2102416/pexels-photo-2102416.jpeg?cs=tinysrgb&dpr=1&w=500"
-      },
-      {
-        "cat": "Content platform",
-        "date": "January 2026",
-        "text": "A field research journal with search, collections, and an editor friendly workflow.",
-        "title": "Fieldnotes",
-        "image": "https://images.pexels.com/photos/574071/pexels-photo-574071.jpeg?cs=tinysrgb&dpr=1&w=500"
-      },
-      {
-        "cat": "Web application",
-        "date": "November 2025",
-        "text": "A small business invoicing dashboard with plain language reports.",
-        "title": "Ledgerly",
-        "image": "https://images.pexels.com/photos/7988086/pexels-photo-7988086.jpeg?cs=tinysrgb&dpr=1&w=500"
-      },
-      {
-        "cat": "Marketing website",
-        "date": "September 2025",
-        "text": "A clinic website with online booking, clear service pages, and accessible forms.",
-        "title": "Cedar Clinic",
-        "image": "https://images.pexels.com/photos/3862142/pexels-photo-3862142.jpeg?cs=tinysrgb&dpr=1&w=500"
-      }
-    ],
-    "sub": "Sample demo projects from the studio. Each one started with a single goal.",
-    "title": "Recent work"
+  "process": {
+    "label": "How we work",
+    "title": "Four steps, and you see the build the whole way.",
+    "steps": [
+      { "n": "01", "title": "Scope", "dur": "1 week", "body": "We write down what the site has to do, what it does not, and what it will cost. You approve a fixed price before any code is written." },
+      { "n": "02", "title": "Design in the browser", "dur": "2 — 3 weeks", "body": "Wireframes, then real pages on a staging URL. You review on your phone, in your language, on your connection." },
+      { "n": "03", "title": "Build", "dur": "3 — 8 weeks", "body": "Weekly deploys to staging, a shared board, and tests that run on every push. No big reveal at the end." },
+      { "n": "04", "title": "Launch and handover", "dur": "1 week", "body": "DNS, analytics, monitoring and a walkthrough recording. You get the repo, the docs and the accounts, in your name." }
+    ]
+  },
+  "stack": {
+    "label": "Tools we reach for",
+    "items": ["TypeScript", "React", "Next.js", "Node", "Postgres", "Tailwind", "Stripe", "Cloudflare", "Figma", "Playwright"]
+  },
+  "studio": {
+    "label": "The studio",
+    "title": "Seven engineers and a very quiet Slack.",
+    "body1": "Northloop is seven people: five engineers, a designer and a project lead who used to be an engineer. We work from Cairo with clients in Cairo, Dubai and London, and we keep two projects in build at a time.",
+    "body2": "We do not subcontract. The person who scopes your project is on the call when it launches, and the code we hand over is the code we run.",
+    "cap": "The studio, Cairo."
+  },
+  "team": {
+    "label": "People",
+    "title": "Who writes the code.",
+    "people": [
+      { "name": "Karim Adel", "role": "Founder, engineer", "bio": "Fifteen years of web. Reviews every pull request and still answers support emails in year three.", "img": "/photos/t1.jpg" },
+      { "name": "Mai Hassan", "role": "Design and front-end", "bio": "Designs in the browser and refuses to ship a page she has not opened on a slow phone.", "img": "/photos/t2.jpg" },
+      { "name": "Yehia Fathy", "role": "Back-end and infrastructure", "bio": "Keeps the servers boring. Writes the runbooks nobody reads until the night they need them.", "img": "/photos/t3.jpg" }
+    ]
+  },
+  "proof": {
+    "label": "Client",
+    "quote": "They found that our checkout was losing one in five orders on mobile before we had even signed the contract. That conversation paid for the project.",
+    "name": "Hala Nabil",
+    "role": "Operations, Souq Sabah"
+  },
+  "contact": {
+    "label": "Contact",
+    "title": "Tell us what has to work.",
+    "body": "Describe the site or the problem, the deadline, and roughly the budget. An engineer reads it and replies within one working day.",
+    "name": "Your name",
+    "email": "Email",
+    "need": "What you need",
+    "needs": ["Marketing site", "Web app", "E-commerce", "Performance fix", "Rescue a project", "Something else"],
+    "message": "The project",
+    "placeholder": "What you are building, what it has to do, and when you need it.",
+    "submit": "Send to the studio",
+    "note": "Replies come from an engineer, not a sales team.",
+    "successTitle": "Message sent.",
+    "successBody": "Karim or Mai will reply within one working day.",
+    "again": "Send another",
+    "info": [
+      { "k": "Studio", "v": "12 Sharia El-Nasr, Nasr City, Cairo" },
+      { "k": "Email", "v": "hello@northloop.studio" },
+      { "k": "Telephone", "v": "+20 2 2401 5588" },
+      { "k": "Hours", "v": "Sunday — Thursday, 9:00 — 18:00" }
+    ]
+  },
+  "footer": {
+    "tag": "Websites and web apps, built to be maintained. Cairo, since 2018.",
+    "nav": "Sections",
+    "contact": "Studio",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "© 2026 Northloop Studio. All rights reserved.",
+    "note": "A demonstration site. Northloop is not a real studio; the projects, people, numbers and metrics are invented, and the photographs are stock."
+  },
+  "cookie": {
+    "text": "This site keeps one preference on your device: the language you chose. Nothing else, nothing shared.",
+    "accept": "Understood",
+    "more": "Privacy"
+  },
+  "legal": {
+    "close": "Close",
+    "privacy": {
+      "title": "Privacy",
+      "body": [
+        "This is a demonstration website. The enquiry form sends nothing anywhere: it validates your input in the browser and shows a confirmation.",
+        "Two values are stored in your browser's local storage: the language you selected, and whether you dismissed the notice at the bottom of the page. They never leave your device.",
+        "No analytics, advertising or third-party tracking scripts are loaded. The only external request is to Google Fonts for the typefaces.",
+        "If this were a real studio, enquiries would be kept while the project conversation continued and deleted on request."
+      ]
+    },
+    "terms": {
+      "title": "Terms",
+      "body": [
+        "The projects, people, prices, metrics and statistics on this site are invented for demonstration. Nothing here is an offer, a quotation or professional advice.",
+        "Photographs are licensed stock images and do not show the projects described.",
+        "The text, layout and code may be reused for demonstration. The Northloop name is fictional."
+      ]
+    }
   }
 }

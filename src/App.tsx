@@ -1,270 +1,472 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { AppWindow, ArrowRight, Check, Gauge, Globe, List, Newspaper, ShoppingBag, Wrench, X } from '@phosphor-icons/react'
-import { tr, trArr, trObjArr, type Lang } from './i18n'
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { en, ar } from './i18n'
 
-type FaqItem = { q: string; a: string }
-type Service = { title: string; text: string }
-type WorkItem = { title: string; cat: string; date: string; text: string; image: string }
-type Plan = { name: string; price: string; text: string; features: string[] }
-type Step = { title: string; text: string }
+type Lang = 'en' | 'ar'
+const SLUG = '037-web-development-agency'
+const LANG_KEY = `lang-${SLUG}`
+const COOKIE_KEY = `cookie-${SLUG}`
 
-function useReveal() {
+function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const items = el.querySelectorAll('[data-reveal]')
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).style.opacity = '1'; (e.target as HTMLElement).style.transform = 'translateY(0)'; io.unobserve(e.target) } })
-    }, { threshold: 0.12 })
-    items.forEach((i) => io.observe(i))
-    return () => io.disconnect()
-  }, [])
-  return ref
-}
-
-function Tagline({ text }: { text: string }) {
-  const words = text.split(' ')
-  const [visible, setVisible] = useState(0)
-  const ref = useRef<HTMLParagraphElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        let i = 0
-        const t = setInterval(() => { i += 1; setVisible(i); if (i >= words.length) clearInterval(t) }, 90)
-        io.disconnect()
-      }
-    }, { threshold: 0.4 })
-    io.observe(el)
-    return () => io.disconnect()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const obs = new IntersectionObserver(
+      (entries) => { if (entries[0].isIntersecting) { setSeen(true); obs.disconnect() } },
+      { threshold: 0.08, rootMargin: '0px 0px -60px 0px' },
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
   }, [])
   return (
-    <p ref={ref} className="heading-3 max-w-[680px] mx-auto text-center" aria-label={text}>
-      {words.map((w, i) => (
-        <span key={i} className="motion-base inline-block transition-opacity" style={{ opacity: i < visible ? 1 : 0.3 }}>{w}{i < words.length - 1 ? '\u00a0' : ''}</span>
-      ))}
-    </p>
+    <div ref={ref} className={`reveal ${seen ? 'in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
+      {children}
+    </div>
   )
 }
 
-const serviceIcons = [Globe, AppWindow, ShoppingBag, Newspaper, Gauge, Wrench]
-
 export default function App() {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('037-lang') === 'ar' ? 'ar' : 'en'))
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [modal, setModal] = useState<'privacy' | 'terms' | null>(null)
-  const [cookie, setCookie] = useState(() => localStorage.getItem('037-cookie') !== null)
-  const [form, setForm] = useState({ name: '', email: '', budget: '', message: '' })
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [sent, setSent] = useState(false)
-  const revealRef = useReveal()
-  const t = useMemo(() => (p: string) => tr(lang, p), [lang])
-  const services = trObjArr<Service>(lang, 'services.items')
-  const work = trObjArr<WorkItem>(lang, 'work.items')
-  const plans = trObjArr<Plan>(lang, 'pricing.plans')
-  const steps = trObjArr<Step>(lang, 'process.steps')
-  const faqs = trObjArr<FaqItem>(lang, 'faq.items')
+  const [lang, setLang] = useState<Lang>(() => {
+    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(LANG_KEY) : null
+    return stored === 'ar' ? 'ar' : 'en'
+  })
+  const [menu, setMenu] = useState(false)
+  const [legal, setLegal] = useState<null | 'privacy' | 'terms'>(null)
+  const [cookie, setCookie] = useState(() => {
+    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(COOKIE_KEY) : null
+    return stored !== '1'
+  })
+  const t = lang === 'en' ? en : ar
+  const dir = lang === 'ar' ? 'rtl' : 'ltr'
 
   useEffect(() => {
-    localStorage.setItem('037-lang', lang)
     document.documentElement.lang = lang
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-  }, [lang])
+    document.documentElement.dir = dir
+    localStorage.setItem(LANG_KEY, lang)
+  }, [lang, dir])
 
-  const switchLang = () => setLang(lang === 'en' ? 'ar' : 'en')
-  const navItems = [['#services', t('nav.services')], ['#work', t('nav.work')], ['#process', t('nav.process')], ['#pricing', t('nav.pricing')], ['#faq', t('nav.faq')], ['#contact', t('nav.contact')]] as const
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setLegal(null); setMenu(false) } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const errs: Record<string, string> = {}
-    if (!form.name.trim()) errs.name = t('contact.errors.name')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = t('contact.errors.email')
-    if (form.message.trim().length < 10) errs.message = t('contact.errors.message')
-    setErrors(errs)
-    if (Object.keys(errs).length === 0) setSent(true)
-  }
+  const nav = [
+    { href: '#work', label: t.nav.work },
+    { href: '#services', label: t.nav.services },
+    { href: '#process', label: t.nav.process },
+    { href: '#contact', label: t.nav.contact },
+  ]
 
   return (
-    <div ref={revealRef} className="min-h-screen bg-[#181818] text-white overflow-x-hidden">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:text-black focus:px-4 focus:py-2">Skip to content</a>
-      <header className="fixed top-4 inset-x-4 z-40 flex justify-center">
-        <nav aria-label="Main" className="flex items-center gap-4 rounded-2xl bg-[#1f1f1f]/90 backdrop-blur px-4 py-2 border border-[#313131] max-w-full">
-          <a href="#top" className="title-2 font-semibold shrink-0">Northloop</a>
-          <div className="hidden md:flex items-center gap-4">
-            {navItems.map(([href, label]) => <a key={href} href={href} className="body-6 text-[#d4d4d4] hover:text-white motion-hover">{label}</a>)}
-          </div>
-          <button onClick={switchLang} className="button-sm rounded-lg bg-white text-black px-3 py-2 active:scale-[0.98] motion-hover shrink-0">{t('nav.lang')}</button>
-          <a href="#contact" className="button-sm hidden sm:inline-block rounded-lg bg-[#c6f24e] text-black px-3 py-2 active:scale-[0.98] motion-hover">{t('nav.cta')}</a>
-          <button onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu" className="md:hidden p-2 rounded-lg border border-[#313131]">{menuOpen ? <X size={20} /> : <List size={20} />}</button>
-        </nav>
-      </header>
-      {menuOpen && (
-        <div className="fixed inset-0 z-30 bg-[#181818]/95 backdrop-blur pt-24 px-8 md:hidden">
-          <div className="flex flex-col gap-4">
-            {navItems.map(([href, label], i) => (
-              <a key={href} href={href} onClick={() => setMenuOpen(false)} className="heading-5 motion-base" style={{ transitionDelay: `${i * 60}ms` }}>{label}</a>
+    <div className="min-h-screen overflow-x-hidden">
+      <a href="#main" className="sr-only focus:not-sr-only">{t.nav.skip}</a>
+
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-dline bg-navy/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 md:px-8">
+          <a href="#top" className="flex items-center gap-2.5">
+            <span className="grid h-7 w-7 place-items-center rounded-md bg-blue font-mono text-xs font-medium text-white">N</span>
+            <span className="text-[15px] font-semibold text-white">{t.brand}</span>
+            <span className="mono hidden text-sky/60 lg:inline">{t.brandSub}</span>
+          </a>
+          <nav className="hidden items-center gap-7 md:flex">
+            {nav.map((n) => (
+              <a key={n.href} href={n.href} className="mono text-sky/70 hover:text-white">{n.label}</a>
             ))}
+          </nav>
+          <div className="flex items-center gap-3">
+            <button onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} className="mono text-sky/70 hover:text-white" aria-label={t.nav.language}>
+              {lang === 'en' ? 'العربية' : 'EN'}
+            </button>
+            <span className="hidden sm:block">
+              <a href="#contact" className="btn px-4 py-2 text-xs">{t.nav.cta}</a>
+            </span>
+            <button onClick={() => setMenu(!menu)} className="text-lg leading-none text-white md:hidden" aria-expanded={menu} aria-label={menu ? t.nav.close : t.nav.menu}>
+              {menu ? '✕' : '☰'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {menu && (
+        <div className="fixed inset-x-0 top-16 z-30 border-b border-dline bg-navy md:hidden">
+          <div className="px-5 py-4">
+            {nav.map((n) => (
+              <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block border-b border-dline py-4 text-lg text-white">{n.label}</a>
+            ))}
+            <a href="#contact" onClick={() => setMenu(false)} className="btn mt-5 w-full">{t.nav.cta}</a>
           </div>
         </div>
       )}
+
       <main id="main">
-        <section id="top" className="px-4 pt-32 pb-16 md:pt-40 md:pb-24">
-          <div className="max-w-[680px] mx-auto text-center" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
-            <p className="caption-4 text-[#c6f24e] mb-4">{t('hero.eyebrow')}</p>
-            <h1 className="heading-1 hero-gradient">{t('hero.title')}</h1>
-            <p className="body-3 text-[#d4d4d4] mt-6">{t('hero.sub')}</p>
-            <div className="flex flex-wrap justify-center gap-4 mt-8">
-              <a href="#contact" className="button-md rounded-xl bg-[#c6f24e] text-black px-3 py-2 inline-flex items-center gap-2 active:scale-[0.98] motion-hover">{t('hero.cta')} <ArrowRight size={18} /></a>
-              <a href="#work" className="button-md rounded-xl border border-[#313131] px-3 py-2 active:scale-[0.98] motion-hover">{t('hero.secondary')}</a>
-            </div>
-            <p className="caption-2 text-[#9b9b9b] mt-6">{t('hero.proof')}</p>
-          </div>
-          <div className="max-w-4xl mx-auto mt-16 rounded-2xl border border-[#313131] bg-[#1f1f1f] p-8 md:p-12" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
-            <div className="flex items-center gap-2 mb-6"><span className="w-3 h-3 rounded-full bg-[#c6f24e]" /><span className="w-3 h-3 rounded-full bg-[#313131]" /><span className="w-3 h-3 rounded-full bg-[#313131]" /></div>
-            <p className="heading-6 text-[#d4d4d4]">northloop.studio</p>
-            <p className="body-3 text-[#9b9b9b] mt-4">{t('hero.sub')}</p>
-            <div className="flex flex-wrap gap-2 mt-6">{['React', 'TypeScript', 'Next.js'].map((x) => <span key={x} className="caption-4 rounded-lg border border-[#313131] px-3 py-2">{x}</span>)}</div>
-          </div>
-          <div className="max-w-4xl mx-auto mt-8 grid sm:grid-cols-2 gap-4" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
-            <img src="https://images.pexels.com/photos/6803542/pexels-photo-6803542.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt={lang === 'ar' ? 'مطوّر يكتب كودًا على حاسوب محمول في مكتب حديث' : 'Developer writing code on a laptop in a modern office'} loading="lazy" className="h-64 w-full rounded-2xl border border-[#313131] object-cover" />
-            <img src="https://images.pexels.com/photos/1181279/pexels-photo-1181279.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt={lang === 'ar' ? 'امرأة تكتب كودًا على حاسوب محمول' : 'Woman typing code on a laptop'} loading="lazy" className="h-64 w-full rounded-2xl border border-[#313131] object-cover" />
-          </div>
-        </section>
-        <section className="px-4 py-16 md:py-24"><Tagline text={t('tagline')} /></section>
-        <section id="services" className="px-4 py-16 md:py-24 max-w-6xl mx-auto">
-          <h2 className="heading-3 text-center">{t('services.title')}</h2>
-          <p className="body-3 text-[#d4d4d4] text-center mt-4 max-w-[680px] mx-auto">{t('services.sub')}</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-12">
-            {services.map((s, i) => { const Icon = serviceIcons[i % serviceIcons.length]; return (
-              <article key={s.title} className="rounded-2xl border border-[#313131] bg-[#1f1f1f] p-8 motion-hover hover:bg-[#272727]" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
-                <Icon size={28} className="text-[#c6f24e]" />
-                <h3 className="title-1 mt-4">{s.title}</h3>
-                <p className="body-6 text-[#d4d4d4] mt-2">{s.text}</p>
-              </article>) })}
-          </div>
-        </section>
-        <section className="px-4 py-16 max-w-6xl mx-auto">
-          <h2 className="heading-3 text-center">{t('expertise.title')}</h2>
-          <p className="body-3 text-[#d4d4d4] text-center mt-4">{t('expertise.sub')}</p>
-          <div className="flex flex-wrap justify-center gap-2 mt-8">
-            {(['React', 'TypeScript', 'Next.js', 'Node.js', 'Tailwind CSS', 'PostgreSQL', 'Vite', 'Accessibility auditing'] as const).map((x) => <span key={x} className="caption-4 rounded-full border border-[#313131] bg-[#1f1f1f] px-4 py-2">{x}</span>)}
-          </div>
-        </section>
-        <section id="work" className="px-4 py-16 md:py-24 max-w-6xl mx-auto">
-          <h2 className="heading-3 text-center">{t('work.title')}</h2>
-          <p className="body-3 text-[#d4d4d4] text-center mt-4">{t('work.sub')}</p>
-          <div className="grid sm:grid-cols-2 gap-4 mt-12">
-            {work.map((w) => (
-              <article key={w.title} className="rounded-2xl border border-[#313131] bg-[#1f1f1f] overflow-hidden motion-hover hover:bg-[#272727]" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
-                <img src={w.image} alt={w.title} loading="lazy" className="h-40 w-full object-cover" />
-                <div className="p-8">
-                  <div className="flex justify-between gap-4"><span className="caption-4 text-[#c6f24e]">{w.cat}</span><span className="caption-5 text-[#9b9b9b]">{w.date}</span></div>
-                  <h3 className="title-1 mt-4">{w.title}</h3>
-                  <p className="body-6 text-[#d4d4d4] mt-2">{w.text}</p>
-                  <a href="#contact" className="button-sm text-[#c6f24e] inline-flex items-center gap-2 mt-4">{t('work.cta')} <ArrowRight size={16} /></a>
+        {/* Hero */}
+        <section id="top" className="bg-navy pt-16 text-white">
+          <div className="mx-auto max-w-[1240px] px-5 pt-14 md:px-8 md:pt-20">
+            <div className="grid items-center gap-12 md:grid-cols-12 md:gap-10">
+              <div className="md:col-span-6">
+                <span className="mono text-sky/70">{t.hero.kicker}</span>
+                <h1 className="display mt-5">
+                  <span className="block">{t.hero.title1}</span>
+                  <span className="block">{t.hero.title2}</span>
+                  <span className="block text-sky">{t.hero.title3}</span>
+                </h1>
+                <p className="mt-6 max-w-[46ch] text-[0.98rem] leading-[1.75] text-sky/70">{t.hero.lead}</p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a href="#work" className="btn">{t.hero.cta}</a>
+                  <a href="#contact" className="btn-ghost">{t.hero.secondary}</a>
                 </div>
-              </article>
-            ))}
-          </div>
-        </section>
-        <section id="process" className="px-4 py-16 md:py-24 max-w-6xl mx-auto">
-          <h2 className="heading-3 text-center">{t('process.title')}</h2>
-          <p className="body-3 text-[#d4d4d4] text-center mt-4">{t('process.sub')}</p>
-          <div className="grid md:grid-cols-3 gap-4 mt-12">
-            {steps.map((s, i) => (
-              <article key={s.title} className="rounded-2xl border border-[#313131] bg-[#1f1f1f] p-8" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
-                <span className="heading-3 text-[#c6f24e]">0{i + 1}</span>
-                <h3 className="title-1 mt-4">{s.title}</h3>
-                <p className="body-6 text-[#d4d4d4] mt-2">{s.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-        <section id="pricing" className="px-4 py-16 md:py-24 max-w-6xl mx-auto">
-          <h2 className="heading-3 text-center">{t('pricing.title')}</h2>
-          <p className="body-3 text-[#d4d4d4] text-center mt-4">{t('pricing.sub')}</p>
-          <div className="grid md:grid-cols-3 gap-4 mt-12">
-            {plans.map((p) => (
-              <article key={p.name} className="rounded-2xl border border-[#313131] bg-[#1f1f1f] p-8 flex flex-col" data-reveal style={{ opacity: 0, transform: 'translateY(32px)', transition: 'opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1)' }}>
-                <h3 className="title-1">{p.name}</h3>
-                <p className="heading-5 mt-4">{p.price}</p>
-                <p className="body-6 text-[#d4d4d4] mt-2">{p.text}</p>
-                <ul className="mt-6 space-y-2 flex-1">{p.features.map((f) => <li key={f} className="body-6 flex gap-2"><Check size={16} className="text-[#c6f24e] shrink-0 mt-1" />{f}</li>)}</ul>
-                <a href="#contact" className="button-md rounded-xl bg-white text-black text-center px-3 py-2 mt-8 active:scale-[0.98] motion-hover">{t('pricing.cta')}</a>
-              </article>
-            ))}
-          </div>
-          <p className="caption-2 text-[#9b9b9b] text-center mt-6">{t('pricing.note')}</p>
-        </section>
-        <section id="faq" className="px-4 py-16 md:py-24 max-w-3xl mx-auto">
-          <h2 className="heading-3 text-center">{t('faq.title')}</h2>
-          <div className="mt-12 space-y-4">
-            {faqs.map((f, i) => (
-              <div key={f.q} className="rounded-2xl border border-[#313131] bg-[#1f1f1f]">
-                <button onClick={() => setOpenFaq(openFaq === i ? null : i)} aria-expanded={openFaq === i} className="w-full flex justify-between items-center gap-4 text-start p-6">
-                  <span className="title-3">{f.q}</span><span className="shrink-0">{openFaq === i ? '−' : '+'}</span>
-                </button>
-                {openFaq === i && <p className="body-6 text-[#d4d4d4] px-6 pb-6">{f.a}</p>}
               </div>
-            ))}
+
+              <div className="md:col-span-6">
+                <Reveal>
+                  <div className="overflow-hidden rounded-xl border border-dline bg-[#0c1424] shadow-[0_30px_80px_-40px_rgba(77,124,255,0.6)]">
+                    <div className="flex items-center gap-2 border-b border-dline px-4 py-3">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                      <span className="mono ms-3 text-sky/50">{t.hero.terminal.title}</span>
+                    </div>
+                    <div className="space-y-1.5 px-4 py-5 font-mono text-[12.5px] leading-relaxed" dir="ltr">
+                      {t.hero.terminal.lines.map((line) => (
+                        <div key={line} className={line.startsWith('$') ? 'text-white' : line.startsWith('✓') ? 'text-[#5ce68a]' : 'text-sky/60'}>
+                          {line}
+                        </div>
+                      ))}
+                      <div className="text-white"><span className="animate-pulse">▌</span></div>
+                    </div>
+                  </div>
+                </Reveal>
+              </div>
+            </div>
+
+            <div className="mt-16 grid grid-cols-2 gap-6 border-t border-dline py-8 md:mt-20 md:grid-cols-4">
+              {t.hero.metrics.map((m) => (
+                <div key={m.l}>
+                  <div className="text-3xl font-semibold tracking-tight text-white md:text-4xl">{m.v}</div>
+                  <div className="mono mt-2 text-sky/50">{m.l}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
-        <section id="contact" className="px-4 py-16 md:py-24 max-w-3xl mx-auto">
-          <h2 className="heading-3 text-center">{t('contact.title')}</h2>
-          <p className="body-3 text-[#d4d4d4] text-center mt-4">{t('contact.sub')}</p>
-          {sent ? <p role="status" className="rounded-2xl border border-[#c6f24e] bg-[#1f1f1f] p-8 text-center mt-12 body-2">{t('contact.success')}</p> : (
-            <form onSubmit={submit} noValidate className="mt-12 space-y-4">
-              <div><label htmlFor="name" className="title-4 block mb-2">{t('contact.name')}</label>
-                <input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full rounded-xl border border-[#313131] bg-[#1f1f1f] px-4 py-3 body-3" />
-                {errors.name && <p className="caption-2 text-[#f5a3a3] mt-2">{errors.name}</p>}</div>
-              <div><label htmlFor="email" className="title-4 block mb-2">{t('contact.email')}</label>
-                <input id="email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-xl border border-[#313131] bg-[#1f1f1f] px-4 py-3 body-3" />
-                {errors.email && <p className="caption-2 text-[#f5a3a3] mt-2">{errors.email}</p>}</div>
-              <div><label htmlFor="budget" className="title-4 block mb-2">{t('contact.budget')}</label>
-                <select id="budget" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} className="w-full rounded-xl border border-[#313131] bg-[#1f1f1f] px-4 py-3 body-3">
-                  <option value="">{t('contact.budget')}</option>
-                  {trArr(lang, 'contact.budgetOptions').map((o) => <option key={o} value={o}>{o}</option>)}
-                </select></div>
-              <div><label htmlFor="message" className="title-4 block mb-2">{t('contact.message')}</label>
-                <textarea id="message" rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full rounded-xl border border-[#313131] bg-[#1f1f1f] px-4 py-3 body-3" />
-                {errors.message && <p className="caption-2 text-[#f5a3a3] mt-2">{errors.message}</p>}</div>
-              <button type="submit" className="button-md w-full rounded-xl bg-[#c6f24e] text-black px-3 py-2 active:scale-[0.98] motion-hover">{t('contact.submit')}</button>
-            </form>
-          )}
+
+        {/* Work */}
+        <section id="work" className="py-16 md:py-24">
+          <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="mono">{t.work.label}</p>
+                <h2 className="h2 mt-3 max-w-[24ch]">{t.work.title}</h2>
+              </div>
+              <p className="mono">{t.work.note}</p>
+            </div>
+
+            <div className="mt-12 space-y-16 md:space-y-24">
+              {t.work.items.map((p, i) => (
+                <Reveal key={p.title}>
+                  <div className={`grid items-center gap-8 md:grid-cols-12 md:gap-12`}>
+                    <div className={`group md:col-span-7 ${i % 2 === 1 ? 'md:order-2' : ''}`}>
+                      <div className="overflow-hidden rounded-xl border border-line bg-white">
+                        <img src={p.img} alt={p.alt} loading="lazy" className="photo aspect-[16/10] h-full w-full object-cover" />
+                      </div>
+                    </div>
+                    <div className="md:col-span-5">
+                      <div className="flex items-center gap-3">
+                        <span className="mono">{p.year}</span>
+                        <span className="h-px flex-1 bg-line" />
+                      </div>
+                      <h3 className="mt-4 text-2xl font-semibold tracking-tight">{p.title}</h3>
+                      <p className="mono mt-1.5 text-blue">{p.type}</p>
+                      <p className="body mt-4">{p.blurb}</p>
+                      <div className="mt-6 flex items-end gap-3">
+                        <span className="text-3xl font-semibold tracking-tight text-blue">{p.metric}</span>
+                        <span className="mono pb-1.5">{p.metricLabel}</span>
+                      </div>
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {p.stack.map((s) => (
+                          <span key={s} className="rounded-md border border-line px-2.5 py-1 font-mono text-[11px] text-slate">{s}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
         </section>
-        <section className="px-4 py-16 md:py-24 text-center">
-          <h2 className="heading-3 max-w-[680px] mx-auto">{t('final.title')}</h2>
-          <a href="#contact" className="button-md inline-flex items-center gap-2 rounded-xl bg-[#c6f24e] text-black px-3 py-2 mt-8 active:scale-[0.98] motion-hover">{t('final.cta')} <ArrowRight size={18} /></a>
+
+        {/* Services */}
+        <section id="services" className="border-y border-line bg-white py-16 md:py-24">
+          <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+            <p className="mono">{t.services.label}</p>
+            <h2 className="h2 mt-3 max-w-[26ch]">{t.services.title}</h2>
+            <div className="mt-11 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {t.services.items.map((s, i) => (
+                <Reveal key={s.n} delay={(i % 3) * 60}>
+                  <div className="card h-full p-6">
+                    <div className="flex items-center justify-between">
+                      <span className="mono text-blue">{s.n}</span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-blue/40" />
+                    </div>
+                    <h3 className="h3 mt-5">{s.title}</h3>
+                    <p className="body mt-2.5">{s.body}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Process */}
+        <section id="process" className="py-16 md:py-24">
+          <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+            <div className="grid gap-10 md:grid-cols-12 md:gap-14">
+              <div className="md:col-span-4">
+                <p className="mono">{t.process.label}</p>
+                <h2 className="h2 mt-3 max-w-[18ch]">{t.process.title}</h2>
+              </div>
+              <div className="md:col-span-8">
+                <div className="border-t border-line">
+                  {t.process.steps.map((s, i) => (
+                    <Reveal key={s.n} delay={i * 60}>
+                      <div className="grid gap-3 border-b border-line py-6 md:grid-cols-12 md:gap-6">
+                        <div className="flex items-center gap-3 md:col-span-3">
+                          <span className="font-mono text-sm text-blue">{s.n}</span>
+                          <span className="mono">{s.dur}</span>
+                        </div>
+                        <h3 className="h3 md:col-span-4">{s.title}</h3>
+                        <p className="body md:col-span-5">{s.body}</p>
+                      </div>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-14 rounded-xl border border-line bg-white p-6 md:p-8">
+              <p className="mono">{t.stack.label}</p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {t.stack.items.map((s) => (
+                  <span key={s} className="rounded-md bg-[#eef2fb] px-3 py-1.5 font-mono text-[11.5px] text-[#33406b]">{s}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Studio + team */}
+        <section id="studio" className="border-t border-line bg-white py-16 md:py-24">
+          <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+            <div className="grid items-center gap-10 md:grid-cols-12 md:gap-14">
+              <Reveal className="md:col-span-6">
+                <div className="overflow-hidden rounded-xl border border-line">
+                  <img src="/photos/studio.jpg" alt={t.studio.cap} loading="lazy" className="aspect-[4/3] h-full w-full object-cover" />
+                </div>
+                <p className="mono mt-3">{t.studio.cap}</p>
+              </Reveal>
+              <div className="md:col-span-6">
+                <p className="mono">{t.studio.label}</p>
+                <h2 className="h2 mt-3 max-w-[20ch]">{t.studio.title}</h2>
+                <p className="lede mt-6 max-w-[48ch]">{t.studio.body1}</p>
+                <p className="body mt-4 max-w-[48ch]">{t.studio.body2}</p>
+              </div>
+            </div>
+
+            <div className="mt-16">
+              <p className="mono">{t.team.label}</p>
+              <h2 className="h2 mt-3">{t.team.title}</h2>
+              <div className="mt-8 grid gap-5 sm:grid-cols-3">
+                {t.team.people.map((p, i) => (
+                  <Reveal key={p.name} delay={i * 60}>
+                    <div className="card group h-full overflow-hidden">
+                      <img src={p.img} alt={p.name} loading="lazy" className="photo aspect-[4/3] w-full object-cover" />
+                      <div className="p-5">
+                        <div className="h3">{p.name}</div>
+                        <div className="mono mt-1 text-blue">{p.role}</div>
+                        <p className="body mt-2.5">{p.bio}</p>
+                      </div>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Proof */}
+        <section className="py-16 md:py-24">
+          <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+            <Reveal>
+              <figure className="rounded-xl border border-line bg-white p-8 md:p-14">
+                <p className="mono">{t.proof.label}</p>
+                <blockquote className="mt-6 max-w-3xl">
+                  <p className="text-[1.25rem] leading-[1.5] font-medium tracking-tight md:text-[1.6rem]">“{t.proof.quote}”</p>
+                </blockquote>
+                <figcaption className="mt-7">
+                  <div className="text-sm font-semibold">{t.proof.name}</div>
+                  <div className="mono mt-1">{t.proof.role}</div>
+                </figcaption>
+              </figure>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Contact */}
+        <section id="contact" className="bg-navy py-16 text-white md:py-24">
+          <div className="mx-auto grid max-w-[1240px] gap-12 px-5 md:grid-cols-12 md:gap-14 md:px-8">
+            <div className="md:col-span-5">
+              <p className="mono text-sky/60">{t.contact.label}</p>
+              <h2 className="h2 mt-3 max-w-[16ch] text-white">{t.contact.title}</h2>
+              <p className="mt-6 max-w-[42ch] text-[0.95rem] leading-[1.75] text-sky/70">{t.contact.body}</p>
+              <dl className="mt-9 space-y-3.5 border-t border-dline pt-6">
+                {t.contact.info.map((r) => (
+                  <div key={r.k} className="grid grid-cols-3 gap-4">
+                    <dt className="mono text-sky/45">{r.k}</dt>
+                    <dd className="col-span-2 text-sm text-sky/85">
+                      {/[+\d]/.test(r.v.slice(0, 2)) ? <span dir="ltr">{r.v}</span> : r.v}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="md:col-span-7">
+              <ContactForm t={t} />
+            </div>
+          </div>
         </section>
       </main>
-      <footer className="border border-[#313131] rounded-2xl mx-4 mb-4 p-8">
-        <p className="caption-2 text-[#9b9b9b]">{t('footer.note')}</p>
-        <div className="flex gap-4 mt-4">
-          <button onClick={() => setModal('privacy')} className="button-sm text-[#d4d4d4] underline">{t('footer.privacy')}</button>
-          <button onClick={() => setModal('terms')} className="button-sm text-[#d4d4d4] underline">{t('footer.terms')}</button>
+
+      <footer className="bg-navy pb-12 pt-4 text-white">
+        <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+          <div className="grid gap-9 border-t border-dline pt-10 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-7 w-7 place-items-center rounded-md bg-blue font-mono text-xs text-white">N</span>
+                <span className="text-[15px] font-semibold">{t.brand}</span>
+              </div>
+              <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-sky/60">{t.footer.tag}</p>
+            </div>
+            <div className="md:col-span-3">
+              <p className="mono text-sky/45">{t.footer.nav}</p>
+              <ul className="mt-4 space-y-2">
+                {nav.map((n) => (
+                  <li key={n.href}><a href={n.href} className="text-sm text-sky/75 hover:text-white">{n.label}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div className="md:col-span-2">
+              <p className="mono text-sky/45">{t.footer.legal}</p>
+              <ul className="mt-4 space-y-2">
+                <li><button onClick={() => setLegal('privacy')} className="text-sm text-sky/75 hover:text-white">{t.footer.privacy}</button></li>
+                <li><button onClick={() => setLegal('terms')} className="text-sm text-sky/75 hover:text-white">{t.footer.terms}</button></li>
+              </ul>
+            </div>
+            <div className="md:col-span-2">
+              <p className="mono text-sky/45">{t.footer.contact}</p>
+              <p className="mt-4 text-sm leading-relaxed text-sky/60">{t.contact.info[0].v}</p>
+            </div>
+          </div>
+          <div className="mt-10 flex flex-wrap items-baseline justify-between gap-3 border-t border-dline pt-5">
+            <p className="mono text-sky/40">{t.footer.rights}</p>
+            <p className="mono max-w-[60ch] text-sky/35">{t.footer.note}</p>
+          </div>
         </div>
       </footer>
-      {modal && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-4" onClick={() => setModal(null)}>
-          <div className="bg-[#1f1f1f] rounded-2xl p-8 max-w-lg w-full" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center"><h3 className="title-1">{modal === 'privacy' ? t('footer.privacy') : t('footer.terms')}</h3><button onClick={() => setModal(null)} aria-label="Close"><X size={20} /></button></div>
-            <p className="body-6 text-[#d4d4d4] mt-4">{modal === 'privacy' ? t('footer.privacyText') : t('footer.termsText')}</p>
+
+      {cookie && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-dline bg-navy2">
+          <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between md:px-8">
+            <p className="max-w-[70ch] text-[0.8125rem] leading-relaxed text-sky/60">{t.cookie.text}</p>
+            <div className="flex items-center gap-4">
+              <button onClick={() => setLegal('privacy')} className="mono text-sky/50 hover:text-white">{t.cookie.more}</button>
+              <button onClick={() => { localStorage.setItem(COOKIE_KEY, '1'); setCookie(false) }} className="btn px-5 py-2.5 text-xs">
+                {t.cookie.accept}
+              </button>
+            </div>
           </div>
         </div>
       )}
-      {!cookie && (
-        <div className="fixed bottom-4 inset-x-4 z-40 max-w-2xl mx-auto rounded-2xl bg-[#1f1f1f] border border-[#313131] p-4 flex flex-wrap items-center gap-4 justify-between">
-          <p className="body-6 flex-1 min-w-[200px]">{t('cookie.text')}</p>
-          <div className="flex gap-2">
-            <button onClick={() => { localStorage.setItem('037-cookie', 'accepted'); setCookie(true) }} className="button-sm rounded-lg bg-[#c6f24e] text-black px-3 py-2">{t('cookie.accept')}</button>
-            <button onClick={() => { localStorage.setItem('037-cookie', 'declined'); setCookie(true) }} className="button-sm rounded-lg border border-[#313131] px-3 py-2">{t('cookie.decline')}</button>
+
+      {legal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/80 p-4 backdrop-blur-sm" onClick={() => setLegal(null)}>
+          <div role="dialog" aria-modal="true" className="max-h-[82vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-line bg-white p-7 md:p-10" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-6">
+              <h2 className="h3">{legal === 'privacy' ? t.legal.privacy.title : t.legal.terms.title}</h2>
+              <button onClick={() => setLegal(null)} className="mono hover:text-ink" aria-label={t.legal.close}>✕</button>
+            </div>
+            <div className="mt-6 space-y-4">
+              {(legal === 'privacy' ? t.legal.privacy.body : t.legal.terms.body).map((p) => (
+                <p key={p.slice(0, 24)} className="body">{p}</p>
+              ))}
+            </div>
           </div>
         </div>
       )}
     </div>
+  )
+}
+
+function ContactForm({ t }: { t: typeof en }) {
+  const [form, setForm] = useState({ name: '', email: '', need: t.contact.needs[0], message: '' })
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [sent, setSent] = useState(false)
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setForm({ ...form, [k]: e.target.value })
+    setErrors({ ...errors, [k]: '' })
+  }
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const next: Record<string, string> = {}
+    if (!form.name.trim()) next.name = '·'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email)) next.email = '·'
+    if (form.message.trim().length < 10) next.message = '·'
+    setErrors(next)
+    if (Object.keys(next).length === 0) setSent(true)
+  }
+
+  if (sent) {
+    return (
+      <div className="rounded-xl border border-blue/40 bg-[#0e1527] p-8 md:p-10">
+        <h3 className="text-xl font-semibold text-white">{t.contact.successTitle}</h3>
+        <p className="mt-2.5 text-sm text-sky/70">{t.contact.successBody}</p>
+        <button onClick={() => { setSent(false); setForm({ name: '', email: '', need: t.contact.needs[0], message: '' }) }} className="btn mt-7">
+          {t.contact.again}
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="mono text-sky/45">{t.contact.name}</span>
+          <input className={`field mt-2 ${errors.name ? 'field-error' : ''}`} value={form.name} onChange={set('name')} autoComplete="name" />
+        </label>
+        <label className="block">
+          <span className="mono text-sky/45">{t.contact.email}</span>
+          <input className={`field mt-2 ${errors.email ? 'field-error' : ''}`} value={form.email} onChange={set('email')} autoComplete="email" inputMode="email" dir="ltr" />
+        </label>
+      </div>
+      <label className="mt-4 block">
+        <span className="mono text-sky/45">{t.contact.need}</span>
+        <select className="field mt-2" value={form.need} onChange={set('need')}>
+          {t.contact.needs.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+      </label>
+      <label className="mt-4 block">
+        <span className="mono text-sky/45">{t.contact.message}</span>
+        <textarea rows={4} className={`field mt-2 ${errors.message ? 'field-error' : ''}`} value={form.message} onChange={set('message')} placeholder={t.contact.placeholder} />
+      </label>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <button type="submit" className="btn">{t.contact.submit}</button>
+        <p className="mono text-sky/40">{t.contact.note}</p>
+      </div>
+    </form>
   )
 }
